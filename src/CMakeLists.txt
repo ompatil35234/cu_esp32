@@ -1,6 +1,6 @@
 idf_component_register(SRCS "main.cpp" "gpio_driver.cpp"
                        INCLUDE_DIRS "."
-                       PRIV_REQUIRES esp_driver_gpio)
+                       PRIV_REQUIRES esp_driver_gpio esp_timer)
 
 # Let the assembler's .incbin find `rams/empty.ram` at the project root
 # (one level up from this component directory).
