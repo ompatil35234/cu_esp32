@@ -28,7 +28,7 @@ class OutputPin {
 	volatile uint32_t* clr_reg_;
     bool state_ = false;
 public:
-    explicit OutputPin(gpio_num_t pin);
+    explicit OutputPin(gpio_num_t pin, bool state = false);
 	inline __attribute__((always_inline)) void write(bool high) {
 		if (high) {
 			*set_reg_ = mask_;
@@ -54,7 +54,6 @@ public:
 
 
 [[noreturn]] void stop_all_operations();
-
 
 
 

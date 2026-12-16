@@ -3,7 +3,7 @@
 #include "gpio_driver.hpp"
 
 
-OutputPin::OutputPin(gpio_num_t pin) {
+OutputPin::OutputPin(gpio_num_t pin, bool state) : state_(state) {
 	gpio_reset_pin(pin);
 	gpio_set_direction(pin, GPIO_MODE_OUTPUT);
 
@@ -16,7 +16,7 @@ OutputPin::OutputPin(gpio_num_t pin) {
 		set_reg_ = &GPIO.out1_w1ts.val;
 		clr_reg_ = &GPIO.out1_w1tc.val;
 	}
-	write(false);
+	write(state);
 }
 
 InputPin::InputPin(gpio_num_t pin) {
@@ -39,8 +39,9 @@ InputPin::InputPin(gpio_num_t pin) {
 }
 
 
-void panic() {
-	OutputPin led{GPIO_NUM_2};
+void stop_all_operations() {
+	OutputPin led{GPIO_NUM_15};
+
 	while(true) {
 		led.write(1);
 		sleep_ms(300);

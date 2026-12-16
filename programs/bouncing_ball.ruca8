@@ -1,0 +1,65 @@
+	MOV $1, %R1		// X
+	MOV $4, %R2		// Y
+	MOV $1, %R3		// VX
+	MOV $1, %R4		// VY
+	MOV $0xFF, %R7	// Ports
+	MOV $1, %R8		// Screen
+	MOV $3, %R9		// Timer reset
+	MOV $5, %R10	// 256Hz timer
+.start:
+	MOV $8, %R6		// number of times to SHL R5 plus 1
+	SUB %R6, %R1, %R6
+	MOV $1, %R5		// Sprite (dot), to be SHL'ed
+.shl_loop_start:
+	DEC %R6, %R6		// R6--
+	JZ .shl_loop_end	// if (R6 == 0) { break; }
+	ADD %R5, %R5, %R5	// SHL
+	JMP .shl_loop_start
+.shl_loop_end:
+	INC %R2, %R6		// number of lines above the ball plus 1
+.print_top_start:
+	DEC %R6, %R6		// R6--
+	JZ .print_top_end	// if (R6 == 0) { break; }
+	STR %R0, (%R7:%R8)	// print blank line
+	JMP .print_top_start
+.print_top_end:
+	STR %R5, (%R7:%R8)	// print row with ball
+	MOV $8, %R6
+	SUB %R6, %R2, %R6	// number of lines below the ball plus 1
+.print_bot_start:
+	DEC %R6, %R6		// R6--
+	JZ .print_bot_end	// if (R6 == 0) { break; }
+	STR %R0, (%R7:%R8)	// print blank line
+	JMP .print_bot_start
+.print_bot_end:
+	
+	MOV $7, %R6
+	SUB %R1, %R0, %R0
+	JNZ .after_cmpx0_swap	// if (X != 7) { skip; }
+	MOV $1, %R3				// reverse VX direction
+.after_cmpx0_swap:
+	SUB %R1, %R6, %R0
+	JNZ .after_cmpx7_swap	// if (X != 0) { skip; }
+	MOV $-1, %R3			// reverse VX direction
+.after_cmpx7_swap:
+	SUB %R2, %R0, %R0
+	JNZ .after_cmpy0_swap	// if (Y != 7) { skip; }
+	MOV $1, %R4				// reverse VY direction
+.after_cmpy0_swap:
+	SUB %R2, %R6, %R0
+	JNZ .after_cmpy7_swap	// if (Y != 7) { skip; }
+	MOV $-1, %R4			// reverse VY direction
+.after_cmpy7_swap:
+	ADD %R1, %R3, %R1		// X += VX
+	ADD %R2, %R4, %R2		// Y += VY
+
+	STR %R0, (%R7:%R9)		// Reset timer
+	MOV $0x0F, %R12			// time to wait
+.sleep_loop_start:
+	LOD (%R7:%R10), %R11	// get time
+	SUB %R11, %R12, %R0
+	JAE .start				// if (time >= 0x0F)
+	JMP .sleep_loop_start
+
+
+

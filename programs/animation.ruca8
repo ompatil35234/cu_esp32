@@ -1,0 +1,30 @@
+// Memory contains 8 frames of an animation
+	MOV $0x1F, %R7
+	MOV $64, %R8
+	MOV $8, %R9
+	MOV $0xFF, %R10	// ports
+	MOV $1, %R11	// screen
+	MOV $3, %R12	// timer reset
+	MOV $5, %R13	// 256Hz timer
+.start:
+	MOV $0, %R1			// i = 0
+.outer_loop:			// for (int i = 0; i < 64; i += 8)
+	MOV %R1, %R2		// j = 0
+	ADD %R1, %R9, %R1	// i += 8, and R1 = j_m
+.inner_loop:			// for (int j = i; j < j_m; j++)
+	LOD (%R0:%R2), %R3	// fetch line of animation
+	STR %R3, (%R10:%R11)	// write line to screen
+	INC %R2, %R2		// j++
+	SUB %R1, %R2, %R0
+	JA .inner_loop		// if (j_m > j)
+// now, sleep for ~125ms
+	STR %R0, (%R10:%R12)	// reset timer
+.sleep_loop:				// while (0x1F >= time)
+	LOD (%R10:%R13), %R6	// get time
+	SUB %R7, %R6, %R0		// CMP
+	JAE .sleep_loop			// 0x1F >= time
+
+	SUB %R8, %R1, %R0
+	JA .outer_loop		// if (64 > i)
+	JMP .start
+
