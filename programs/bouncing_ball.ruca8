@@ -35,15 +35,15 @@
 	
 	MOV $7, %R6
 	SUB %R1, %R0, %R0
-	JNZ .after_cmpx0_swap	// if (X != 7) { skip; }
+	JNZ .after_cmpx0_swap	// if (X != 0) { skip; }
 	MOV $1, %R3				// reverse VX direction
 .after_cmpx0_swap:
 	SUB %R1, %R6, %R0
-	JNZ .after_cmpx7_swap	// if (X != 0) { skip; }
+	JNZ .after_cmpx7_swap	// if (X != 7) { skip; }
 	MOV $-1, %R3			// reverse VX direction
 .after_cmpx7_swap:
 	SUB %R2, %R0, %R0
-	JNZ .after_cmpy0_swap	// if (Y != 7) { skip; }
+	JNZ .after_cmpy0_swap	// if (Y != 0) { skip; }
 	MOV $1, %R4				// reverse VY direction
 .after_cmpy0_swap:
 	SUB %R2, %R6, %R0

@@ -292,7 +292,7 @@ wd_print_loop:
 		goto wd_main_loop;
 	}
 
-	if (true) { // animation
+	if (!true) { // animation
 		write_reg(0x1F, R7);
 		write_reg(64, R8);
 		write_reg(8, R9);
